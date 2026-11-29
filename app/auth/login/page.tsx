@@ -1,0 +1,100 @@
+"use client"
+console.log("loginSchema:", loginSchema)
+import { loginSchema } from "@/app/schemas/auth"
+import { zodResolver } from "@hookform/resolvers/zod"
+import { Controller, useForm } from "react-hook-form"
+import { Card,
+     CardContent, 
+     CardDescription, 
+     CardHeader, 
+     CardTitle } from "@/components/ui/card";
+import { FieldGroup, Field, FieldLabel, FieldError} from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import { Button } from "@base-ui/react/button";
+import z from "zod";
+import { authClient } from "@/lib/auth-client";
+import { toast } from "sonner"
+import { useRouter } from "next/navigation"
+export default function LoginPage(){
+    const router = useRouter()
+    const form = useForm({
+    resolver: zodResolver(loginSchema),
+        defaultValues: {
+            email: "",
+            password: "" 
+        },
+    });
+ async function onSubmit(data: z.infer<typeof loginSchema>) {
+   await authClient.signIn.email({
+       email: data.email,
+       password: data.password,
+        fetchOptions:{
+      onSuccess: () => {
+        toast.success('Logged in successfully');
+        router.push('/')
+      },
+      onError: (error) => {
+        toast.error(error.error.message)
+      },
+    },
+     });
+    }
+
+    return (
+         <Card>
+      <CardHeader>
+        <CardTitle>Login</CardTitle>
+        <CardDescription>Login in to your account </CardDescription>
+      </CardHeader>
+      <CardContent>
+        <form onSubmit={form.handleSubmit(onSubmit)}>
+         <FieldGroup>
+
+            <Controller name="email"
+            control={form.control}
+            render={({ field, fieldState}) => {
+                return(
+                <Field>
+                    <FieldLabel>
+                        Email
+                    </FieldLabel>
+
+                    <Input aria-invalid={fieldState.invalid} placeholder="john@doe.com" {...field}/>
+                    {fieldState.invalid && (
+                        <FieldError errors={[fieldState.error]}/>                                                                                                                                                                           
+                    )}
+                   
+                </Field>
+                );
+            }}
+            />
+
+            <Controller name="password"
+            control={form.control}
+            render={({ field, fieldState}) => {
+                return(
+                <Field>
+                    <FieldLabel>
+                        Password
+                    </FieldLabel>
+
+                    <Input aria-invalid={fieldState.invalid} placeholder="******" type="password" {...field}/>
+                    {fieldState.invalid && (
+                        <FieldError errors={[fieldState.error]}/>                                                                                                                                                                           
+                    )}
+                   
+                </Field>
+                );
+            }}
+            />
+
+            <Button type="submit" className="w-full">
+            Login
+            </Button>
+         </FieldGroup>
+        </form>
+      </CardContent>
+    </Card>
+  
+    );
+}

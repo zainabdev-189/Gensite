@@ -1,5 +1,6 @@
 "use client";
-
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
 import { signUpSchema } from "@/app/schemas/auth";
 import { Card,
      CardContent, 
@@ -7,12 +8,15 @@ import { Card,
      CardHeader, 
      CardTitle } from "@/components/ui/card";
 import { FieldGroup, Field, FieldLabel, FieldError} from "@/components/ui/field";
-import { zodResolver } from "@hookform/resolvers/zod"
+import { zodResolver } from "@hookform/resolvers/zod"  
 import { Controller, useForm } from "react-hook-form"
-
+import { authClient } from "@/lib/auth-client";
+import z from "zod";
+import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 
 export default function SignUpPage(){
-
+const router = useRouter()
 const form = useForm({
     resolver: zodResolver(signUpSchema),
     defaultValues: {
@@ -22,15 +26,55 @@ const form = useForm({
     }
 });
 
+
+
+async function onSubmit(data: z.infer<typeof signUpSchema>) {
+  try {
+    const result = await authClient.signUp.email({
+      email: data.email,
+      name: data.name,
+      password: data.password,
+         fetchOptions:{
+      onSuccess: () => {
+        toast.success('Logged in successfully');
+        router.push('/')
+      },
+      onError: (error) => {
+        toast.error(error.error.message)
+      },
+    },
+    });
+
+    console.log("Full signup response:", result);
+    console.log("Signup error details:", result.error);
+
+    if (result.error) {
+      alert(
+        JSON.stringify(result.error, null, 2) ||
+        "Signup failed. Check the console."
+      );
+      return;
+    }
+
+    console.log("Signup successful:", result.data);
+    alert("Account created successfully!");
+  } catch (error) {
+    console.error("Signup request failed:", error);
+    alert("Unexpected error. Check the browser console.");
+  }
+}
+
+
+
 return (
       
     <Card>
       <CardHeader>
         <CardTitle>Sign up</CardTitle>
-        <CardDescription>Create an account</CardDescription>
+        <CardDescription>Create an account to get started</CardDescription>
       </CardHeader>
       <CardContent>
-        <form >
+        <form onSubmit={form.handleSubmit(onSubmit)}>
          <FieldGroup>
             <Controller name="name"
             control={form.control}
@@ -41,7 +85,7 @@ return (
                         Full Name
                     </FieldLabel>
 
-                    <input placeholder="John Doe" {...field}/>
+                    <Input aria-invalid={fieldState.invalid} placeholder="John Doe" {...field}/>
                     {fieldState.invalid && (
                         <FieldError errors={[fieldState.error]}/>                                                                                                                                                                           
                     )}
@@ -60,7 +104,7 @@ return (
                         Email
                     </FieldLabel>
 
-                    <input placeholder="john@doe.com" {...field}/>
+                    <Input aria-invalid={fieldState.invalid} placeholder="john@doe.com" {...field}/>
                     {fieldState.invalid && (
                         <FieldError errors={[fieldState.error]}/>                                                                                                                                                                           
                     )}
@@ -79,7 +123,7 @@ return (
                         Password
                     </FieldLabel>
 
-                    <input placeholder="******" type="password" {...field}/>
+                    <Input aria-invalid={fieldState.invalid} placeholder="******" type="password" {...field}/>
                     {fieldState.invalid && (
                         <FieldError errors={[fieldState.error]}/>                                                                                                                                                                           
                     )}
@@ -89,9 +133,9 @@ return (
             }}
             />
 
-            <button>
-                Sign up
-            </button>
+            <Button type="submit" className="w-full">
+            Sign up
+            </Button>
          </FieldGroup>
         </form>
       </CardContent>

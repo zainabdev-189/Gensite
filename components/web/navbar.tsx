@@ -1,9 +1,18 @@
+"use client"
+
+import { toast } from "sonner"
 import Link from "next/link"
 import { buttonVariants } from "@/components/ui/button"
 import { ThemeToggle } from "./theme-toggle"
+import { useConvexAuth } from "convex/react"
+import { Button } from "@base-ui/react/button"
+import { authClient } from "@/lib/auth-client"
+import { useRouter } from "next/navigation"
 
 
 export function Navbar() {
+  const { isAuthenticated, isLoading } = useConvexAuth();
+  const router = useRouter()
   return (
     <nav className="w-full max-w-7xl mx-auto px-4 md:px-6 lg:px-8 py-5 flex items-center justify-between">
       <div className="flex items-center gap-8">
@@ -20,12 +29,29 @@ export function Navbar() {
         </div>
       </div>
 
-      <div className="flex items-center gap-2">
+{isLoading ? null : isAuthenticated ? (
+  <Button onClick={() => authClient.signOut({
+    fetchOptions:{
+      onSuccess: () => {
+        toast.success('Logs out successfully');
+        router.push('/')
+      },
+      onError: (error) => {
+        toast.error(error.error.message)
+      },
+    },
+  })}>
+    Logout
+  </Button>
+) : (
+  <>
+     <div className="flex items-center gap-2">
         <Link className={buttonVariants()} href="/auth/sign-up">Sign Up</Link>
-        <Link className={buttonVariants({ variant: "secondary" })} href="/auth/login">Login</Link>
-
-        <ThemeToggle/>
+        <Link className={buttonVariants({ variant: "secondary" })} href="/auth/login">Login</Link>      
       </div>
-    </nav>
+  </>
+)}
+<ThemeToggle/>  
+ </nav>
   )
 }
