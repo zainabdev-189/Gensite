@@ -33,7 +33,7 @@ export function Navbar() {
   <Button onClick={() => authClient.signOut({
     fetchOptions:{
       onSuccess: () => {
-        toast.success('Logs out successfully');
+        toast.success('Logged out successfully');
         router.push('/')
       },
       onError: (error) => {

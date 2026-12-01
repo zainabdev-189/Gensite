@@ -14,8 +14,12 @@ import { authClient } from "@/lib/auth-client";
 import z from "zod";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
+import { useTransition } from "react";
+import { Loader2 } from "lucide-react";
+
 
 export default function SignUpPage(){
+const [isPending, startTransition] = useTransition()
 const router = useRouter()
 const form = useForm({
     resolver: zodResolver(signUpSchema),
@@ -29,39 +33,25 @@ const form = useForm({
 
 
 async function onSubmit(data: z.infer<typeof signUpSchema>) {
-  try {
-    const result = await authClient.signUp.email({
-      email: data.email,
-      name: data.name,
-      password: data.password,
-         fetchOptions:{
+
+  startTransition(async() => {
+     await authClient.signUp.email({
+       email: data.email,
+       name: data.name,
+       password: data.password,
+        fetchOptions:{
       onSuccess: () => {
-        toast.success('Logged in successfully');
+        toast.success('Account created successfully');
         router.push('/')
       },
       onError: (error) => {
         toast.error(error.error.message)
       },
     },
-    });
+     });
+  })
 
-    console.log("Full signup response:", result);
-    console.log("Signup error details:", result.error);
 
-    if (result.error) {
-      alert(
-        JSON.stringify(result.error, null, 2) ||
-        "Signup failed. Check the console."
-      );
-      return;
-    }
-
-    console.log("Signup successful:", result.data);
-    alert("Account created successfully!");
-  } catch (error) {
-    console.error("Signup request failed:", error);
-    alert("Unexpected error. Check the browser console.");
-  }
 }
 
 
@@ -132,9 +122,15 @@ return (
                 );
             }}
             />
-
-            <Button type="submit" className="w-full">
-            Sign up
+       <Button type="submit" className="w-full" disabled={isPending}>{isPending ? (
+                <>
+                <Loader2 className="size-4 animate-spin"/>
+                <span>Loading...</span>
+                </>
+            ) : (
+                <span>Sign up</span>
+                )}
+           
             </Button>
          </FieldGroup>
         </form>
