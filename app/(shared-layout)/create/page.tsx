@@ -9,7 +9,18 @@ import { Controller } from "react-hook-form";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
+import z from "zod";
+import { useTransition } from "react";
+import { useMutation } from "convex/react";
+import { api } from "@/convex/_generated/api";
+import { useRouter } from "next/router";
+import { toast } from "sonner";
+import { Loader2 } from "lucide-react";
+
 export default function CreateRoute(){
+    const [isPending, startTransition] = useTransition()
+    const router = useRouter()
+    const mutation = useMutation(api.post.createPost)
     const form = useForm({
         resolver: zodResolver(postSchema),
         defaultValues: {
@@ -17,6 +28,19 @@ export default function CreateRoute(){
             title: ""
         },
     });
+
+    function onSubmit(values: z.infer<typeof postSchema>){
+       startTransition(() => {
+        mutation({
+            body: values.content,
+            title: values.title,
+        });
+        toast.success('Blog posted')
+
+        router.push('/')
+       })   
+
+    }
     
     return(
         <div className="py-12">
@@ -35,7 +59,7 @@ export default function CreateRoute(){
                     </CardDescription>
                 </CardHeader>
                 <CardContent>
-                    <form>
+                    <form onSubmit={form.handleSubmit(onSubmit)}>
                     <FieldGroup className="gap-y-4">
                  <Controller
                   name="title"
@@ -78,7 +102,16 @@ export default function CreateRoute(){
             />
 
 
-            <Button>Create Post</Button>
+              <Button type="submit" className="w-full" disabled={isPending}>{isPending ? (
+                <>
+                <Loader2 className="size-4 animate-spin"/>
+                <span>Loading...</span>
+                </>
+            ) : (
+                <span>Create Post</span>
+                )}
+           
+            </Button>
             </FieldGroup>
                     </form>
                 </CardContent>
