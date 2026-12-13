@@ -13,9 +13,10 @@ import z from "zod";
 import { useTransition } from "react";
 import { useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api";
-import { useRouter } from "next/router";
+import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
+import { createBlogAction } from "@/app/actions";
 
 export default function CreateRoute(){
     const [isPending, startTransition] = useTransition()
@@ -30,17 +31,27 @@ export default function CreateRoute(){
     });
 
     function onSubmit(values: z.infer<typeof postSchema>){
-       startTransition(() => {
+       startTransition(async() => {
         mutation({
             body: values.content,
             title: values.title,
         });
+        console.log('hey this runs on a client side')
+
+         await createBlogAction()
+
         toast.success('Blog posted')
 
         router.push('/')
-       })   
+       })  
 
     }
+
+
+
+    
+
+
     
     return(
         <div className="py-12">
@@ -59,8 +70,7 @@ export default function CreateRoute(){
                     </CardDescription>
                 </CardHeader>
                 <CardContent>
-                    <form onSubmit={form.handleSubmit(onSubmit)}>
-                    <FieldGroup className="gap-y-4">
+<form onSubmit={form.handleSubmit(onSubmit, (errors) => console.log("validation errors", errors))}>                    <FieldGroup className="gap-y-4">
                  <Controller
                   name="title"
                 control={form.control}
