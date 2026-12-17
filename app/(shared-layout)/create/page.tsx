@@ -11,17 +11,12 @@ import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import z from "zod";
 import { useTransition } from "react";
-import { useMutation } from "convex/react";
-import { api } from "@/convex/_generated/api";
-import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
 import { createBlogAction } from "@/app/actions";
 
 export default function CreateRoute(){
     const [isPending, startTransition] = useTransition()
-    const router = useRouter()
-    const mutation = useMutation(api.post.createPost)
     const form = useForm({
         resolver: zodResolver(postSchema),
         defaultValues: {
@@ -32,24 +27,15 @@ export default function CreateRoute(){
 
     function onSubmit(values: z.infer<typeof postSchema>){
        startTransition(async() => {
-        mutation({
-            body: values.content,
-            title: values.title,
-        });
+        
         console.log('hey this runs on a client side')
 
-         await createBlogAction()
+         await createBlogAction(values)
 
-        toast.success('Blog posted')
-
-        router.push('/')
+        
        })  
 
     }
-
-
-
-    
 
 
     
