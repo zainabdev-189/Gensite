@@ -6,11 +6,16 @@ import { fetchQuery } from "convex/nextjs";
 import { api } from "@/convex/_generated/api";
 import Image from "next/image";
 import Link from "next/link";
+import { Suspense } from "react";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export default async function BlogPage(){
-    const data = await fetchQuery(api.post.getPosts)
+    
      
     return (
+         
+        
+
         <div className="py-12">
             <div className="text-center pb-12">
                 <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl">
@@ -18,7 +23,20 @@ export default async function BlogPage(){
                 <p className="pt-4 max-w-2xl mx-auto text-xl text-muted-foreground">Insight, thoughts and trends from our team</p>
             </div>
 
-            <div className="grid gap-6 md: grid-cols-2 lg:grid-cols-3">
+           <Suspense fallback={<SkeletonLoadingUi />}>
+            <LoadList/>
+           </Suspense>
+
+        </div>
+    )
+}
+
+ async function LoadList(){
+    await new Promise((resolve) => setTimeout(resolve, 5000));
+    const data = await fetchQuery(api.post.getPosts)
+
+    return(
+         <div className="grid gap-6 md: grid-cols-2 lg:grid-cols-3">
                 
                 { data?.map((post) => (
                     <Card key={post._id} className="pt-0">
@@ -48,9 +66,26 @@ export default async function BlogPage(){
                 ))}
                 
             </div>
-
-        </div>
     )
-}
+ }  
+ 
+ function SkeletonLoadingUi(){
+    return(
+    <div className="grid gap-6 md:grid-cols-3 lg:grid-cols-3">
+            {[...Array(6)].map((_, i) => ( <div className="flex flex-col space-y-3" key={i}>
+                <Skeleton className="h-48 w-full rounded-xl"/>
+                <div className="space-y-2 flex flex-col">
+                    <Skeleton className="h-6 w-3/4"/>
+                    <Skeleton className="h-4 w-full"/>
+                    <Skeleton className="h-4 w-2/"/>
 
-      
+                </div>
+            </div>
+
+            ))
+        }
+
+            
+           </div>
+    )
+ }
