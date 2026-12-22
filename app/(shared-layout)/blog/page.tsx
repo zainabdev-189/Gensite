@@ -1,12 +1,15 @@
-"use client"
 
-import { Card } from "@/components/ui/card";
-import { api } from "@/convex/_generated/api"
-import { useQuery } from "convex/react"
+
+import { buttonVariants } from "@/components/ui/button";
+import { Card, CardContent, CardFooter } from "@/components/ui/card";
+import { fetchQuery } from "convex/nextjs";
+import { api } from "@/convex/_generated/api";
 import Image from "next/image";
+import Link from "next/link";
 
-export default function BlogPage(){
-   const data = useQuery(api.post.getPosts);  
+export default async function BlogPage(){
+    const data = await fetchQuery(api.post.getPosts)
+     
     return (
         <div className="py-12">
             <div className="text-center pb-12">
@@ -18,13 +21,29 @@ export default function BlogPage(){
             <div className="grid gap-6 md: grid-cols-2 lg:grid-cols-3">
                 
                 { data?.map((post) => (
-                    <Card key={post._id}>
-                        <div>
-                            <Image src="https://www.pinterest.com/pin/1087197166272144086/" alt="image" 
-                            width={500}
-                            height={800}
+                    <Card key={post._id} className="pt-0">
+                        <div className=" relative h-48 w-full overflow-hidden">
+                            <Image
+                            src="https://i.pinimg.com/736x/6d/42/35/6d4235228de792d7434361198a4dfec3.jpg"
+                            alt="Blog post image"
+                            width={400}
+                            height={400}
+                            className="h-[300px] w-full object-cover rounded-t-lg"
                             />
                         </div>
+
+                        <CardContent>
+                            <Link href={`/blog/${post._id}`}></Link>
+                            <h1 className="text-2xl font-bold hover:text-primary">{post.title}</h1>
+                            <p className="text-muted-foreground line-clamp-3">{post.body}</p>
+                        </CardContent>
+                        <CardFooter>
+                            <Link className={buttonVariants({
+                                className: 'w-full'
+                            })} href={`/blog/${post._id}`}>
+                            Read more
+                            </Link>
+                        </CardFooter>
                     </Card> 
                 ))}
                 
