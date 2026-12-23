@@ -42,11 +42,14 @@ export default async function BlogPage(){
                     <Card key={post._id} className="pt-0">
                         <div className=" relative h-48 w-full overflow-hidden">
                             <Image
-                            src="https://i.pinimg.com/736x/6d/42/35/6d4235228de792d7434361198a4dfec3.jpg"
+                            src={
+                                post.imageUrl ??
+                                "https://i.pinimg.com/736x/6d/42/35/6d4235228de792d7434361198a4dfec3.jpg"
+                            }
                             alt="Blog post image"
                             width={400}
                             height={400}
-                            className="h-[300px] w-full object-cover rounded-t-lg"
+                            className="h-[300px] w-full object-cover rounded-t-lg object-cover"
                             />
                         </div>
 

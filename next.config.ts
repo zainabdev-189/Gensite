@@ -10,6 +10,11 @@ const nextConfig: NextConfig = {
         hostname: "i.pinimg.com",
         port: ""
       },
+      {
+        hostname: "fine-butterfly-211.convex.cloud",
+        protocol: "https",
+        port: ""
+      }
     ],
   },
   experimental: {
