@@ -8,6 +8,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
+import { connection } from "next/server";
+
+
 
 export default async function BlogPage(){
     
@@ -32,7 +35,7 @@ export default async function BlogPage(){
 }
 
  async function LoadList(){
-    await new Promise((resolve) => setTimeout(resolve, 5000));
+    await connection()
     const data = await fetchQuery(api.post.getPosts)
 
     return(

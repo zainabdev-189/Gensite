@@ -17,7 +17,7 @@ export async function createBlogAction(values: z.infer<typeof postSchema>) {
     }
 
     const token = await getToken();
-    
+
         const imageUrl = await fetchMutation
         (api.post.generateImageUploadUrl, {},
          { token }   
@@ -45,15 +45,17 @@ export async function createBlogAction(values: z.infer<typeof postSchema>) {
         imageStorageId: storageId
     }, {token})
 
-    }catch{
-        return {
-            error: 'Failed to create post'
-        }
-    }
+    } catch (error) {
+    console.error("CREATE BLOG ERROR:", error);
+
+    return {
+        error: "Failed to create post"
+    };
+}
 
   
 
-    return redirect("/")
+    return redirect("/blog")
         
     
 }
