@@ -7,6 +7,7 @@ import { api } from "@/convex/_generated/api";
 import { Id } from "@/convex/_generated/dataModel";
 import { connection } from "next/server"
 import { Separator } from "@/components/ui/separator";
+import { CommentSection } from "@/components/web/CommentSection";
 
 interface PostIdRouteprops {
     params: Promise<{
@@ -54,6 +55,8 @@ export default async function PostIdRoute({ params }: PostIdRouteprops){
             <p className="text-lg leading-relaxed text-foreground/90 whitespace-pre-wrap">{post.body}</p>
 
             <Separator className="my-8"/>
+
+            <CommentSection/>
         </div>
     )
 }
