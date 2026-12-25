@@ -17,14 +17,27 @@ import { toast } from "sonner";
 import z from "zod";
 import { Loader2 } from "lucide-react";
 import { useTransition } from "react";
-import { start } from "repl";
 
 
-export function CommentSection(){
+interface iAppProps {
+    comments: {
+        _id: Id<"comments">;
+        _creationTime: number;
+        body: string;
+        authorId: string;
+        postId: Id<"posts">;
+        authorName: string;
+    } []
+
+    
+}
+
+
+export function CommentSection({ comments }: iAppProps){
     const [isPending, startTransition] = useTransition()
     const params = useParams<{ blogId: Id<"posts"> }>()
     const createComment = useMutation(api.comments.createComment)
-    const form = useForm({
+    const form = useForm<z.infer<typeof commentSchema>>({
         resolver: zodResolver(commentSchema),
         defaultValues: {
             body: "",
@@ -36,7 +49,8 @@ export function CommentSection(){
    async function onSubmit(data: z.infer<typeof commentSchema>){
        startTransition(async() => {
          try {
-            await createComment(data)
+            await createComment(data);
+            form.reset()
             toast.success("comment posted")
         } catch {
             toast.error("Failed to create post")
@@ -84,6 +98,8 @@ export function CommentSection(){
             </Button>
 
                 </form>
+
+                {JSON.stringify(comments)}
             </CardContent>
         </Card>
     )

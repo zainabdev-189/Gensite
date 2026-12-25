@@ -20,6 +20,7 @@ export default async function PostIdRoute({ params }: PostIdRouteprops){
     await connection()
 
     const post = await fetchQuery(api.post.getPostById, { postId: blogId })
+    const comments = await fetchQuery(api.comments.getCommentsByPostId, { postId: blogId })
 
     if(!post) {
         return <div><h1 className="text-6xl font-extrabold text-red-500 py-20">No post found</h1></div>
@@ -56,7 +57,7 @@ export default async function PostIdRoute({ params }: PostIdRouteprops){
 
             <Separator className="my-8"/>
 
-            <CommentSection/>
+            <CommentSection comments={comments}/>
         </div>
     )
 }
