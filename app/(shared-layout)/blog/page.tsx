@@ -9,8 +9,14 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { connection } from "next/server";
+import { Metadata } from "next";
 
-
+export const metadata: Metadata = {
+    title: "Blog | ",
+    description: "Read our latest articles and insights.",
+    category: "Web development",
+    authors: [{name: "Zainab Abiola"}]
+}
 
 export default async function BlogPage(){
     

@@ -8,12 +8,32 @@ import { Id } from "@/convex/_generated/dataModel";
 import { connection } from "next/server"
 import { Separator } from "@/components/ui/separator";
 import { CommentSection } from "@/components/web/CommentSection";
-
+import { Metadata } from "next";
 interface PostIdRouteprops {
     params: Promise<{
         blogId: Id <"posts">
     }>
 }
+
+export async function generateMetadata({params}: PostIdRouteprops): 
+Promise<Metadata> {
+    const {blogId} = await params
+
+    const post = await fetchQuery(api.post.getPostById, { postId: blogId })
+
+    if(!post) {
+        return {
+            title: "Post not found",
+        }
+    }
+
+    return {
+        title: post.title,
+        description: post.body,
+    }
+}
+
+
 export default async function PostIdRoute({ params }: PostIdRouteprops){
     const { blogId } = await params
 
