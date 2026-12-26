@@ -2,7 +2,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
-import { fetchQuery } from "convex/nextjs";
+import { fetchQuery, preloadQuery } from "convex/nextjs";
 import { api } from "@/convex/_generated/api";
 import { Id } from "@/convex/_generated/dataModel";
 import { connection } from "next/server"
@@ -17,10 +17,18 @@ interface PostIdRouteprops {
 export default async function PostIdRoute({ params }: PostIdRouteprops){
     const { blogId } = await params
 
+    const [post, preloadedComments] = await Promise.all([
+          await fetchQuery(api.post.getPostById, { postId: blogId }),
+          await preloadQuery(
+        api.comments.getCommentsByPostId, 
+        {
+        postId: blogId,
+    })
+    ])
+
     await connection()
 
-    const post = await fetchQuery(api.post.getPostById, { postId: blogId })
-    const comments = await fetchQuery(api.comments.getCommentsByPostId, { postId: blogId })
+   
 
     if(!post) {
         return <div><h1 className="text-6xl font-extrabold text-red-500 py-20">No post found</h1></div>
@@ -57,7 +65,7 @@ export default async function PostIdRoute({ params }: PostIdRouteprops){
 
             <Separator className="my-8"/>
 
-            <CommentSection comments={comments}/>
+            <CommentSection preloadedComments={preloadedComments}/>
         </div>
     )
 }
