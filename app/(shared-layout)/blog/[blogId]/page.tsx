@@ -9,6 +9,8 @@ import { connection } from "next/server"
 import { Separator } from "@/components/ui/separator";
 import { CommentSection } from "@/components/web/CommentSection";
 import { Metadata } from "next";
+import { PostPresence } from "@/components/web/PostPresence";
+import { getToken } from "@/lib/auth-server";
 interface PostIdRouteprops {
     params: Promise<{
         blogId: Id <"posts">
@@ -37,13 +39,17 @@ Promise<Metadata> {
 export default async function PostIdRoute({ params }: PostIdRouteprops){
     const { blogId } = await params
 
-    const [post, preloadedComments] = await Promise.all([
+    const token = await getToken()
+
+    const [post, preloadedComments, UserId] = await Promise.all([
           await fetchQuery(api.post.getPostById, { postId: blogId }),
           await preloadQuery(
         api.comments.getCommentsByPostId, 
         {
         postId: blogId,
-    })
+    }),
+
+    await fetchQuery(api.presence.getUserId, {}, { token })
     ])
 
     await connection()
@@ -77,8 +83,13 @@ export default async function PostIdRoute({ params }: PostIdRouteprops){
             <div className="space-y-4 flex flex-col">
                 <h1 className="text-4xl font-bold tracking-tight text-foreground">{post.title}</h1>
             
-            <p className="text-sm text-muted-foreground">
+            <div>
+                <p className="text-sm text-muted-foreground">
                 Posted on: {new Date(post._creationTime).toLocaleDateString("en-US")}</p>
+            {UserId && <PostPresence roomId={post._id} userId={UserId}/>}
+            
+            </div>
+
             </div>
                 <Separator className="my-8"/>
             <p className="text-lg leading-relaxed text-foreground/90 whitespace-pre-wrap">{post.body}</p>
@@ -89,3 +100,4 @@ export default async function PostIdRoute({ params }: PostIdRouteprops){
         </div>
     )
 }
+
