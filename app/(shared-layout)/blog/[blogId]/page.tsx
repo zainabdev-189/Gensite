@@ -1,3 +1,4 @@
+
 import { buttonVariants } from "@/components/ui/button";
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
@@ -20,6 +21,8 @@ interface PostIdRouteprops {
 export async function generateMetadata({params}: PostIdRouteprops): 
 Promise<Metadata> {
     const {blogId} = await params
+
+    await connection()
 
     const post = await fetchQuery(api.post.getPostById, { postId: blogId })
 
@@ -83,9 +86,11 @@ export default async function PostIdRoute({ params }: PostIdRouteprops){
             <div className="space-y-4 flex flex-col">
                 <h1 className="text-4xl font-bold tracking-tight text-foreground">{post.title}</h1>
             
-            <div>
+            <div className="flex items-center gap-2">
                 <p className="text-sm text-muted-foreground">
-                Posted on: {new Date(post._creationTime).toLocaleDateString("en-US")}</p>
+                Posted on: {" "}
+                {new Date(post._creationTime).toLocaleDateString("en-US")}
+                </p>
             {UserId && <PostPresence roomId={post._id} userId={UserId}/>}
             
             </div>

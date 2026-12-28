@@ -17,10 +17,11 @@ export function PostPresence({roomId, userId}: iAppProps){
     return (
         <div className="flex items-center gap-2">
             <p className="text-xs uppercase tracking-wide text-muted-foreground">Viewing now</p>
-        <div>
+        <div className="text-black">
 
-        </div>
+       
         <FacePile presenceState={presenceState} />
+         </div>
         </div>
     )
 
