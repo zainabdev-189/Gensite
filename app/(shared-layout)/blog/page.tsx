@@ -10,6 +10,7 @@ import { Suspense } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { connection } from "next/server";
 import { Metadata } from "next";
+import { cacheLife, cacheTag } from "next/cache";
 
 export const metadata: Metadata = {
     title: "Blog | ",
@@ -32,16 +33,18 @@ export default async function BlogPage(){
                 <p className="pt-4 max-w-2xl mx-auto text-xl text-muted-foreground">Insight, thoughts and trends from our team</p>
             </div>
 
-           <Suspense fallback={<SkeletonLoadingUi />}>
+           {/* <Suspense fallback={<SkeletonLoadingUi />}> */}
             <LoadList/>
-           </Suspense>
+           {/* </Suspense> */}
 
         </div>
     )
 }
 
  async function LoadList(){
-    await connection()
+    "use cache";
+    cacheLife("hours")
+    cacheTag("blog")
     const data = await fetchQuery(api.post.getPosts)
 
     return(
