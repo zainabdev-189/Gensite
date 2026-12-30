@@ -8,6 +8,7 @@ import { useConvexAuth } from "convex/react"
 import { Button } from "@base-ui/react/button"
 import { authClient } from "@/lib/auth-client"
 import { useRouter } from "next/navigation"
+import { SearchInput } from "./SearchInput"
 
 
 export function Navbar() {
@@ -28,6 +29,12 @@ export function Navbar() {
           <Link className={buttonVariants({ variant: "ghost" })} href="/create">Create</Link>
         </div>
       </div>
+
+      
+        <div className="hidden md:block mr-2">
+          <SearchInput/>
+        </div>
+      
 
 {isLoading ? null : isAuthenticated ? (
   <Button 
@@ -52,6 +59,7 @@ export function Navbar() {
         <Link className={buttonVariants({ variant: "secondary" })} href="/auth/login">Login</Link>      
       </div>
   </>
+  
 )}
 <ThemeToggle/>  
  </nav>
